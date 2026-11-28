@@ -16,10 +16,10 @@ export async function initDiscordRpc() {
 
     rpc.on("ready", () =>
       rpc.setActivity({
-        state: "stoat.chat",
+        state: "VortexiaChat",
         details: "Chatting with others",
         largeImageKey: "qr",
-        largeImageText: "Join Stoat!",
+        largeImageText: "VortexiaChat",
         buttons: [
           {
             label: "Join Stoat",

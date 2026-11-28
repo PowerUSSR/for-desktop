@@ -60,7 +60,8 @@ const onNotifyUser = (_info: IUpdateInfo) => {
 
 if (acquiredLock) {
   // start auto update logic
-  if (!process.env.FLATPAK_ID) updateElectronApp({ onNotifyUser });
+  // VortexiaChat: auto-update disabled (it would install official Stoat releases)
+  // if (!process.env.FLATPAK_ID) updateElectronApp({ onNotifyUser });
 
   // facilitate stoat:// links
   registerProtocol();
@@ -104,7 +105,7 @@ if (acquiredLock) {
 
     // Windows specific fix for notifications
     if (process.platform === "win32") {
-      app.setAppUserModelId("chat.stoat.notifications");
+      app.setAppUserModelId("ru.vortexiapolit.chat");
     }
   });
 

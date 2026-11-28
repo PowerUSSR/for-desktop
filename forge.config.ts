@@ -13,13 +13,13 @@ import path from "node:path";
 // import { globSync } from "node:fs";
 
 const STRINGS = {
-  author: "Revolt Platforms LTD",
-  name: "Stoat",
-  execName: "stoat-desktop",
-  description: "Open source user-first chat platform.",
+  author: "PowerUSSR (based on Stoat by Revolt Platforms LTD)",
+  name: "VortexiaChat",
+  execName: "vortexiachat",
+  description: "Корпоративный чат команды (на базе Stoat)",
 };
 
-const ASSET_DIR = "assets/desktop";
+const ASSET_DIR = "branding/desktop";
 
 /**
  * Build targets for the desktop app
@@ -29,13 +29,13 @@ const makers: ForgeConfig["makers"] = [
     name: STRINGS.name,
     authors: STRINGS.author,
     // todo: hoist this
-    iconUrl: `https://stoat.chat/app/assets/icon-DUSNE-Pb.ico`,
+    iconUrl: `https://chat.vortexiapolit.ru/assets/web/icon.ico`,
     // todo: loadingGif
     setupIcon: `${ASSET_DIR}/icon.ico`,
     description: STRINGS.description,
     exe: `${STRINGS.execName}.exe`,
     setupExe: `${STRINGS.execName}-setup.exe`,
-    copyright: "Copyright (C) 2025 Revolt Platforms LTD",
+    copyright: "Copyright (C) 2025 Revolt Platforms LTD, 2026 PowerUSSR",
   }),
   new MakerZIP({}),
   new MakerFlatpak({
@@ -106,7 +106,7 @@ const config: ForgeConfig = {
     name: STRINGS.name,
     executableName: STRINGS.execName,
     // open stoat:// links (on mac)
-    protocols: [{ name: STRINGS.name, schemes: ["stoat"] }],
+    protocols: [{ name: STRINGS.name, schemes: ["vortexiachat"] }],
     icon:
       process.platform === "darwin"
         ? `${ASSET_DIR}/icon.icon`
@@ -179,7 +179,7 @@ const config: ForgeConfig = {
   publishers: [
     new PublisherGithub({
       repository: {
-        owner: "stoatchat",
+        owner: "PowerUSSR",
         name: "for-desktop",
       },
     }),

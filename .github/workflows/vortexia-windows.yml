@@ -1,0 +1,48 @@
+# VortexiaChat: builds the Windows installer (VortexiaChat Setup .exe).
+# Runs only for the "vortexia" branch. The result is attached to the run
+# as an artifact named "VortexiaChat-Windows".
+name: VortexiaChat Windows Build
+
+on:
+  push:
+    branches:
+      - vortexia
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build installer
+        run: pnpm make
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: VortexiaChat-Windows
+          path: |
+            out/make/squirrel.windows/x64/*.exe
+            out/make/zip/win32/x64/*.zip
+          if-no-files-found: error
+          retention-days: 30

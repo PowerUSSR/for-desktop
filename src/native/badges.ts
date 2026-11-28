@@ -20,7 +20,7 @@ export async function setBadgeCount(count: number) {
       if (!nativeIcons[count])
         nativeIcons[count] = nativeImage.createFromDataURL(
           await import(
-            `../../assets/desktop/badges/${Math.min(count, 10)}.ico?asset`
+            `../../branding/desktop/badges/${Math.min(count, 10)}.ico?asset`
           ).then((asset) => asset.default),
         );
 

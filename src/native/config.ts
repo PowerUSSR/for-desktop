@@ -59,7 +59,7 @@ const store = new Store<DesktopConfig>({
     startMinimisedToTray: false,
     spellchecker: true,
     hardwareAcceleration: true,
-    discordRpc: true,
+    discordRpc: false,
     windowState: {
       x: 0,
       y: 0,
