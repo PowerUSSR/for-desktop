@@ -67,6 +67,7 @@ jobs:
         run: |
           ls -la out/make/squirrel.windows/x64
           gh release create "v$VERSION" \
+            --target "${{ github.sha }}" \
             out/make/squirrel.windows/x64/RELEASES \
             out/make/squirrel.windows/x64/*.nupkg \
             out/make/squirrel.windows/x64/*.exe \
