@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { IUpdateInfo, updateElectronApp } from "update-electron-app";
+import {
+  IUpdateInfo,
+  UpdateSourceType,
+  updateElectronApp,
+} from "update-electron-app";
 
 import { BrowserWindow, Notification, app, shell } from "electron";
 import started from "electron-squirrel-startup";
@@ -45,13 +49,20 @@ if (!config.hardwareAcceleration) {
   app.disableHardwareAcceleration();
 }
 
+/**
+ * VortexiaChat: where the Windows app looks for new versions.
+ * Every build of the "vortexia" branch is published there by GitHub Actions.
+ */
+const VORTEXIA_UPDATE_URL =
+  "https://github.com/PowerUSSR/for-desktop/releases/latest/download";
+
 // ensure only one copy of the application can run
 const acquiredLock = app.requestSingleInstanceLock();
 
 const onNotifyUser = (_info: IUpdateInfo) => {
   const notification = new Notification({
-    title: "Update Available",
-    body: "Restart the app to install the update.",
+    title: "Обновление VortexiaChat скачано",
+    body: "Новая версия установится при следующем запуске программы.",
     silent: true,
   });
 
@@ -60,8 +71,18 @@ const onNotifyUser = (_info: IUpdateInfo) => {
 
 if (acquiredLock) {
   // start auto update logic
-  // VortexiaChat: auto-update disabled (it would install official Stoat releases)
-  // if (!process.env.FLATPAK_ID) updateElectronApp({ onNotifyUser });
+  // VortexiaChat: updates come from our own GitHub Releases (Windows only),
+  // never from official Stoat releases.
+  if (process.platform === "win32" && app.isPackaged) {
+    updateElectronApp({
+      updateSource: {
+        type: UpdateSourceType.StaticStorage,
+        baseUrl: VORTEXIA_UPDATE_URL,
+      },
+      updateInterval: "1 hour",
+      onNotifyUser,
+    });
+  }
 
   // facilitate stoat:// links
   registerProtocol();

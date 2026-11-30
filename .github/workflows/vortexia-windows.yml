@@ -1,6 +1,11 @@
-# VortexiaChat: builds the Windows installer (VortexiaChat Setup .exe).
-# Runs only for the "vortexia" branch. The result is attached to the run
-# as an artifact named "VortexiaChat-Windows".
+# VortexiaChat: builds the Windows installer and publishes it as a GitHub Release.
+# Runs only for the "vortexia" branch.
+#
+# Every build gets a new version 1.6.<run number>. The installed app checks
+#   https://github.com/PowerUSSR/for-desktop/releases/latest/download
+# once an hour, downloads newer versions on its own and installs them on the
+# next start. The installer for new users is always at
+#   https://github.com/PowerUSSR/for-desktop/releases/latest/download/vortexiachat-setup.exe
 name: VortexiaChat Windows Build
 
 on:
@@ -11,10 +16,10 @@ on:
 
 jobs:
   windows:
-    name: Build Windows installer
+    name: Build and publish Windows installer
     runs-on: windows-latest
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout
@@ -34,6 +39,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Set version
+        shell: bash
+        run: |
+          VERSION="1.6.${{ github.run_number }}"
+          npm pkg set version="$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Building VortexiaChat $VERSION"
+
       - name: Build installer
         run: pnpm make
 
@@ -46,3 +59,17 @@ jobs:
             out/make/zip/win32/x64/*.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release (used by auto-update)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la out/make/squirrel.windows/x64
+          gh release create "v$VERSION" \
+            out/make/squirrel.windows/x64/RELEASES \
+            out/make/squirrel.windows/x64/*.nupkg \
+            out/make/squirrel.windows/x64/*.exe \
+            --title "VortexiaChat $VERSION" \
+            --notes "Сборка VortexiaChat для Windows. Установленная программа обновится сама." \
+            --latest
