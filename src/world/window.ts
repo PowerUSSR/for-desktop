@@ -51,6 +51,13 @@ contextBridge.exposeInMainWorld("native", {
   isWayland: () => ipcRenderer.invoke("getIsWayland"),
   destroyVirtualMic: () => ipcRenderer.invoke("destroyVirtualMic"),
 
+  // VortexiaChat: which known game is running (null = none)
+  onGameActivity: (callback: (game: string | null) => void) => {
+    ipcRenderer.removeAllListeners("gameActivity");
+    ipcRenderer.on("gameActivity", (_, game) => callback(game));
+    void ipcRenderer.invoke("getGameActivity").then(callback);
+  },
+
   onNavigate: (callback: (path: string) => void) => {
     onNavigate = callback;
     void takeNavigation();

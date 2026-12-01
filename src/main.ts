@@ -18,6 +18,7 @@ import {
   registerProtocol,
 } from "./native/deepLink";
 import { initDiscordRpc } from "./native/discordRpc";
+import { initGameActivity } from "./native/gameActivity";
 import { initTray } from "./native/tray";
 import { destroyVirtualMic, initVirtualMic } from "./native/virtualMic";
 import { BUILD_URL, createMainWindow, mainWindow } from "./native/window";
@@ -113,6 +114,8 @@ if (acquiredLock) {
     }
 
     initTray();
+    // VortexiaChat: "Играет в …" status from running games
+    initGameActivity();
     initDiscordRpc();
     initVirtualMic();
     initAutoLaunch();
