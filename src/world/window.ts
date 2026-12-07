@@ -58,6 +58,13 @@ contextBridge.exposeInMainWorld("native", {
     void ipcRenderer.invoke("getGameActivity").then(callback);
   },
 
+  // VortexiaChat: personal background picture stored on this computer only
+  background: {
+    get: () => ipcRenderer.invoke("background:get"),
+    pick: () => ipcRenderer.invoke("background:pick"),
+    clear: () => ipcRenderer.invoke("background:clear"),
+  },
+
   onNavigate: (callback: (path: string) => void) => {
     onNavigate = callback;
     void takeNavigation();

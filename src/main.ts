@@ -10,6 +10,7 @@ import { BrowserWindow, Notification, app, shell } from "electron";
 import started from "electron-squirrel-startup";
 
 import { initAutoLaunch } from "./native/autoLaunch";
+import { initBackground } from "./native/background";
 import { config } from "./native/config";
 import {
   findDeepLink,
@@ -104,6 +105,8 @@ if (acquiredLock) {
   app.on("ready", () => {
     // create window and application contexts
     initDeepLinks();
+    // VortexiaChat: own background picture (kept on this computer)
+    initBackground();
     createMainWindow();
 
     // save first launch state
