@@ -62,6 +62,8 @@ export function createMainWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true,
+      // VortexiaChat: no slowing down in the background (voice while gaming)
+      backgroundThrottling: false,
     },
   });
 

@@ -20,9 +20,25 @@ import {
 } from "./native/deepLink";
 import { initDiscordRpc } from "./native/discordRpc";
 import { initGameActivity } from "./native/gameActivity";
+import {
+  destroyMusicActivity,
+  initMusicActivity,
+} from "./native/musicActivity";
 import { initTray } from "./native/tray";
 import { destroyVirtualMic, initVirtualMic } from "./native/virtualMic";
 import { BUILD_URL, createMainWindow, mainWindow } from "./native/window";
+
+// VortexiaChat: keep voice smooth while a game is in front. Chromium slows
+// down windows that are in the background or covered by a full-screen game
+// (timers, audio processing, Windows "efficiency mode"); a voice chat must
+// keep running at full speed, like Discord does.
+app.commandLine.appendSwitch("disable-renderer-backgrounding");
+app.commandLine.appendSwitch("disable-background-timer-throttling");
+app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
+app.commandLine.appendSwitch(
+  "disable-features",
+  "CalculateNativeWinOcclusion,UseEcoQoSForBackgroundProcess",
+);
 
 // In Flatpak, we have to update the temp dir to a shared directory across host and sandbox;
 // otherwise, the icon will not show up in the tray when using app indicators.
@@ -119,6 +135,8 @@ if (acquiredLock) {
     initTray();
     // VortexiaChat: "Играет в …" status from running games
     initGameActivity();
+    // VortexiaChat: "Слушает …" status from the Windows media session
+    initMusicActivity();
     initDiscordRpc();
     initVirtualMic();
     initAutoLaunch();
@@ -197,6 +215,7 @@ if (acquiredLock) {
   app.on("will-quit", (e) => {
     if (readyToQuit) return;
     e.preventDefault();
+    destroyMusicActivity();
     destroyVirtualMic().finally(() => {
       readyToQuit = true;
       app.quit();

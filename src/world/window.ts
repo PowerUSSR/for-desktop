@@ -58,6 +58,17 @@ contextBridge.exposeInMainWorld("native", {
     void ipcRenderer.invoke("getGameActivity").then(callback);
   },
 
+  // VortexiaChat: what is playing in Windows (null = nothing)
+  onMusicActivity: (
+    callback: (
+      music: { title: string; artist: string; app: string } | null,
+    ) => void,
+  ) => {
+    ipcRenderer.removeAllListeners("musicActivity");
+    ipcRenderer.on("musicActivity", (_, music) => callback(music));
+    void ipcRenderer.invoke("getMusicActivity").then(callback);
+  },
+
   // VortexiaChat: personal background picture stored on this computer only
   background: {
     get: () => ipcRenderer.invoke("background:get"),
